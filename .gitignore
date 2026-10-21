@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.env
+dev.db
+instance/
+migrations/
+venv/
+.venv/
