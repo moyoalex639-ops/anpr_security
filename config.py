@@ -5,14 +5,23 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, ".env"), override=True)
 
 
+def _database_url():
+    url = os.environ.get(
+        "DATABASE_URL", "sqlite:///" + os.path.join(basedir, "dev.db")
+    )
+    # SQLAlchemy 2.1+ treats "postgresql://" as the psycopg3 driver, but this
+    # project installs psycopg2. Name the driver explicitly (also fixes the
+    # old "postgres://" prefix some providers hand out).
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg2://" + url[len(prefix):]
+    return url
+
+
 class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "dev-secret-change-me")
 
-    # Example Neon/Postgres URL:
-    # postgresql://user:password@ep-xxxx.neon.tech/dbname?sslmode=require
-    SQLALCHEMY_DATABASE_URI = os.environ.get(
-        "DATABASE_URL", "sqlite:///" + os.path.join(basedir, "dev.db")
-    )
+    SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # How long a visitor pass lasts before it's considered expired
